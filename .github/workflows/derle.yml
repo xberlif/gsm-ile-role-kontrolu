@@ -1,0 +1,25 @@
+name: Kodu derle
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    env:
+      ARDUINO_BOARD_MANAGER_ADDITIONAL_URLS: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Kart ve kütüphaneler
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install arduino:avr
+      - name: Derle
+        run: |
+          hata=0
+          for f in */sketch.yaml; do
+            arduino-cli compile --warnings default "$(dirname "$f")" || hata=1
+          done
+          exit $hata
